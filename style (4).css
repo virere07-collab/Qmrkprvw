@@ -1,0 +1,13 @@
+.qmp-panel {
+    position: fixed; right: 6px; z-index: 4000; display: flex; flex-direction: column;
+    width: clamp(180px, 45vw, 340px); box-sizing: border-box; padding: 6px 8px; text-align: left;
+    color: var(--SmartThemeBodyColor, #ddd); background: var(--SmartThemeBlurTintColor, #222);
+    border: 1px solid var(--SmartThemeBorderColor, #555); border-radius: 8px;
+}
+.qmp-panel[hidden] { display: none; }
+.qmp-header { display: flex; align-items: center; gap: 6px; }
+.qmp-header b { flex: 1; }
+.qmp-header .menu_button { width: auto; margin: 0; }
+.qmp-note { font-size: 0.85em; opacity: 0.7; }
+.qmp-body { flex: 1; min-height: 0; overflow-y: auto; overflow-wrap: anywhere; padding: 4px 0; }
+.qmp-body.qmp-raw { white-space: pre-wrap; }
