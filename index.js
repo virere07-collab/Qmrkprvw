@@ -34,11 +34,12 @@ button.setAttribute('role', 'button');
 const panel = node('div', 'qmp-panel');
 panel.hidden = true;
 const header = node('div', 'qmp-header');
-const rawButton = node('button', 'menu_button', 'Show symbols');
+const rawButton = node('button', 'menu_button', '*"');
 const closeButton = node('button', 'menu_button fa-solid fa-xmark');
 rawButton.type = closeButton.type = 'button';
 closeButton.title = 'Close';
-header.append(node('b', '', 'Qmrk Preview'), rawButton, closeButton);
+rawButton.title = 'Show symbols';
+header.append(node('b', '', 'Preview'), rawButton, closeButton);
 const note = node('div', 'qmp-note');
 const body = node('div', 'qmp-body mes_text');
 panel.append(header, note, body);
@@ -86,6 +87,7 @@ async function update() {
             // SillyTavern's own renderer (sanitized), so it looks like a chat message.
             body.innerHTML = ctx().messageFormatting(result, ctx().name1, false, true, -1);
         }
+        place();
         body.scrollTop = body.scrollHeight; // follow what is being typed
     } finally {
         busy = false;
@@ -98,9 +100,9 @@ function place() {
     if (panel.hidden || !form) return;
     const viewTop = window.visualViewport?.offsetTop ?? 0;
     const bottom = form.getBoundingClientRect().top - 8;
-    const height = Math.max(120, Math.min(360, bottom - viewTop - 48));
-    panel.style.height = `${height}px`;
-    panel.style.top = `${Math.max(viewTop + 4, bottom - height)}px`;
+    // Grows with the text up to a small maximum, with its lower edge fixed above the input.
+    panel.style.maxHeight = `${Math.max(70, Math.min(150, bottom - viewTop - 8))}px`;
+    panel.style.top = `${Math.max(viewTop + 4, bottom - panel.offsetHeight)}px`;
 }
 
 const OPEN_KEY = 'qmrk_preview_open';
@@ -132,7 +134,8 @@ jQuery(() => {
     closeButton.addEventListener('click', () => toggle(false));
     rawButton.addEventListener('click', () => {
         showRaw = !showRaw;
-        rawButton.textContent = showRaw ? 'Show formatted' : 'Show symbols';
+        rawButton.title = showRaw ? 'Show formatted' : 'Show symbols';
+        rawButton.classList.toggle('qmp-on', showRaw);
         update();
     });
     document.addEventListener('input', (e) => { if (e.target.id === 'send_textarea') update(); });
@@ -140,3 +143,4 @@ jQuery(() => {
     setInterval(() => { place(); update(); }, 250);
     try { if (localStorage.getItem(OPEN_KEY) === '1') toggle(true); } catch { /* ignore */ }
 });
+                  
